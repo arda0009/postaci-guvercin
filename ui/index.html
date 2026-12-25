@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="parchment">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postacı Güvercin — VIP Mail Nöbetçisi</title>
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Editorial Telegraph Top HUD -->
+  <header class="dispatch-header">
+    <div class="brand-lockup">
+      <div class="pigeon-emblem" id="pigeon-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="38" height="38" fill="none">
+          <circle cx="32" cy="32" r="29" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.45"/>
+          <path class="pigeon-wing" d="M16 33C22 18 33 16 40 22C45 19 50 18 54 20C50 24 47 28 45 33C40 40 28 42 18 38Z" fill="var(--forest)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M51 20L58 21L52 25Z" fill="var(--brass)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>
+          <rect x="20" y="37" width="22" height="14" rx="2" fill="var(--paper-card)" stroke="var(--ink)" stroke-width="1.8"/>
+          <path d="M21 38L31 45L41 38" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="31" cy="44" r="3.2" fill="var(--wax)"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-serif">Postacı Güvercin</h1>
+        <div class="brand-sub">VIP POSTA NÖBET İSTASYONU</div>
+      </div>
+    </div>
+
+    <div class="hud-telemetry">
+      <!-- Status Lamp -->
+      <div class="status-stamp" id="status-stamp">
+        <i class="lamp" id="status-lamp"></i>
+        <span id="status-text">Hazırlanıyor</span>
+      </div>
+
+      <!-- Circular SVG Countdown Dial -->
+      <div class="dial-wrap" title="Sonraki kontrole kalan süre">
+        <svg viewBox="0 0 40 40" width="38" height="38">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="var(--border-ink)" stroke-width="3"/>
+          <circle id="dial-arc" cx="20" cy="20" r="16" fill="none" stroke="var(--wax)" stroke-width="3" stroke-dasharray="100.5" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 20 20)"/>
+        </svg>
+        <span id="dial-secs" class="dial-num">--</span>
+      </div>
+
+      <button id="btn-poll-now" class="btn-brass">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Şimdi Yokla</span>
+      </button>
+
+      <button id="btn-theme" class="btn-stamp" title="Parşömen / Gece Telgrafı">
+        <span id="theme-label">Gece Telgrafı</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="desk-layout">
+    <!-- Left Desk Index Rail -->
+    <aside class="desk-rail">
+      <nav class="rail-nav" role="tablist">
+        <button class="rail-tab active" data-view="inbox">
+          <span class="tab-label">Gelen Zarflar</span>
+          <span id="unread-seal" class="wax-counter hidden">0</span>
+        </button>
+        <button class="rail-tab" data-view="rules">
+          <span class="tab-label">Nöbet Kuralları</span>
+          <span id="rules-count" class="mono-badge">0</span>
+        </button>
+        <button class="rail-tab" data-view="setup">
+          <span class="tab-label">Gmail &amp; Telefon</span>
+          <span id="setup-dot" class="setup-indicator"></span>
+        </button>
+        <button class="rail-tab" data-view="logs">
+          <span class="tab-label">Uçuş Kaydı</span>
+        </button>
+      </nav>
+
+      <!-- Mini Desk Summary Ledger -->
+      <div class="desk-ledger">
+        <div class="ledger-title">NÖBET DEFTERİ</div>
+        <div class="ledger-row"><span>Durum</span><strong id="ledger-state">—</strong></div>
+        <div class="ledger-row"><span>Aralık</span><strong id="ledger-poll">30 sn</strong></div>
+        <div class="ledger-row"><span>Telefon (ntfy)</span><strong id="ledger-ntfy">Kapalı</strong></div>
+        <div class="ledger-row"><span>Sessiz Saat</span><strong id="ledger-quiet">Kapalı</strong></div>
+      </div>
+
+      <!-- Quick Unconfigured Banner -->
+      <div id="setup-reminder" class="setup-note hidden">
+        <strong>Gmail bağlı değil</strong>
+        <p>Güvercinin uçması için Gmail Uygulama Şifresini gir.</p>
+        <button class="btn-ink-sm" id="btn-go-setup">Ayarlara Git →</button>
+      </div>
+    </aside>
+
+    <!-- Main Folio Canvas -->
+    <main class="desk-folio">
+      <!-- VIEW 1: VIP INBOX -->
+      <section id="view-inbox" class="folio-view">
+        <div class="folio-head">
+          <div>
+            <h2 class="folio-title">Mühürlü VIP Zarflar</h2>
+            <p class="folio-sub">Yalnızca kurallarına uyan kritik e-postalar buraya düşer; gürültü dışarıda kalır.</p>
+          </div>
+          <div class="folio-actions">
+            <button id="btn-mark-all-read" class="btn-stamp">Tümünü Okundu Mühürle</button>
+          </div>
+        </div>
+
+        <div id="envelopes-list" class="envelopes-list"></div>
+      </section>
+
+      <!-- VIEW 2: RULES & ONE-SHOT WATCHES -->
+      <section id="view-rules" class="folio-view hidden">
+        <div class="folio-head">
+          <div>
+            <h2 class="folio-title">Nöbet Kuralları &amp; Beyaz Liste</h2>
+            <p class="folio-sub">Gönderen adresi veya konu kelimesi yaz; beklediğin kritik mailler için süreli nöbet kur.</p>
+          </div>
+        </div>
+
+        <div class="rules-grid">
+          <!-- Add Rule Card -->
+          <form id="rule-form" class="paper-card form-card">
+            <div class="card-kicker">YENİ KURAL EKLE</div>
+            <label class="field">
+              <span>Nöbet Adı</span>
+              <input id="r-name" type="text" placeholder="ör. Yaz Stajı Cevabı" required />
+            </label>
+            <label class="field">
+              <span>Gönderen veya Alan Adı (virgülle ayır)</span>
+              <input id="r-sender" type="text" placeholder="ör. @subu.edu.tr, ik@firma.com" />
+            </label>
+            <label class="field">
+              <span>Konu / İçerik Anahtar Kelimeleri</span>
+              <input id="r-subject" type="text" placeholder="ör. mülakat, kabul, teklif" />
+            </label>
+            <label class="field">
+              <span>Hariç Tutulacak Kelimeler (opsiyonel)</span>
+              <input id="r-exclude" type="text" placeholder="ör. bülten, reklam, no-reply" />
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Aciliyet</span>
+                <select id="r-priority">
+                  <option value="normal">Normal (Sessiz Zarf)</option>
+                  <option value="critical">Kritik (Balmumu Mühür + Zil)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Nöbet Süresi</span>
+                <select id="r-days">
+                  <option value="0">Süresiz</option>
+                  <option value="7">7 Gün</option>
+                  <option value="14">14 Gün</option>
+                  <option value="30">30 Gün</option>
+                </select>
+              </label>
+            </div>
+            <label class="check-row">
+              <input id="r-oneshot" type="checkbox" />
+              <span>Beklenen mail gelince bu nöbeti otomatik tamamla (Tek seferlik)</span>
+            </label>
+            <button type="submit" class="btn-wax">Kuralı Mühürle &amp; Ekle</button>
+          </form>
+
+          <!-- Live Rule Simulator + Active Rules -->
+          <div class="rules-right">
+            <div class="paper-card sim-card">
+              <div class="card-kicker">CANLI KURAL SİMÜLATÖRÜ</div>
+              <div class="sim-inputs">
+                <input id="sim-sender" type="text" placeholder="Test gönderen: ik@firma.com" />
+                <input id="sim-subject" type="text" placeholder="Test konu: Teknik mülakat daveti" />
+              </div>
+              <div id="sim-result" class="sim-result">Örnek bir gönderen veya konu yazarak kurallarını anında dene.</div>
+            </div>
+
+            <div id="rules-list" class="rules-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GMAIL & NTFY SETUP -->
+      <section id="view-setup" class="folio-view hidden">
+        <div class="folio-head">
+          <div>
+            <h2 class="folio-title">Gmail &amp; Telefon Bildirim Ayarları</h2>
+            <p class="folio-sub">Şifren dış sunuculara gitmez; Windows DPAPI ile yalnızca bu bilgisayara özel şifrelenir.</p>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <!-- Gmail Form -->
+          <form id="settings-form" class="paper-card form-card">
+            <div class="card-kicker">1. GMAIL IMAP BAĞLANTISI</div>
+            <label class="field">
+              <span>Gmail Adresin</span>
+              <input id="s-email" type="email" placeholder="ardakaya0009@gmail.com" required />
+            </label>
+            <label class="field">
+              <span>Google Uygulama Şifresi (16 haneli)</span>
+              <input id="s-pass" type="password" placeholder="ör. abcd efgh ijkl mnop (16 haneli uygulama şifreni buraya yapıştır)" />
+              <small id="s-pass-status" class="hint-text"></small>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Kontrol Sıklığı</span>
+                <select id="s-poll">
+                  <option value="15">15 saniye</option>
+                  <option value="30">30 saniye</option>
+                  <option value="60">60 saniye</option>
+                  <option value="120">2 dakika</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>IMAP Sunucu</span>
+                <input id="s-host" type="text" value="imap.gmail.com" />
+              </label>
+            </div>
+
+            <div class="divider"></div>
+            <div class="card-kicker">2. TELEFONA ANLIK PUSH (NTFY)</div>
+            <label class="field">
+              <span>ntfy Kanal Adı (Gizli bir kod seç)</span>
+              <input id="s-ntfy-topic" type="text" placeholder="ör. arda-vip-posta-9182" />
+            </label>
+
+            <div class="divider"></div>
+            <div class="card-kicker">3. BİLDİRİM &amp; SESSİZ SAATLER</div>
+            <div class="toggles-col">
+              <label class="check-row"><input id="s-toast" type="checkbox" checked /><span>Windows bildirim merkezi uyarısı</span></label>
+              <label class="check-row"><input id="s-sound" type="checkbox" checked /><span>Pirinç zil sesi çal</span></label>
+              <label class="check-row"><input id="s-autostart" type="checkbox" /><span>Windows açılışında otomatik başlat</span></label>
+              <label class="check-row"><input id="s-quiet" type="checkbox" /><span>Gece sessiz saatleri aktif (Kritik hariç)</span></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Sessiz Başlangıç</span><input id="s-qstart" type="time" value="23:00" /></label>
+              <label class="field"><span>Sessiz Bitiş</span><input id="s-qend" type="time" value="08:00" /></label>
+            </div>
+
+            <div class="btn-group-row">
+              <button type="submit" class="btn-wax">Ayarları Kaydet</button>
+              <button type="button" id="btn-test-gmail" class="btn-stamp">Gmail Test Et</button>
+              <button type="button" id="btn-test-ntfy" class="btn-stamp">Telefona Test At</button>
+            </div>
+            <div id="setup-feedback" class="sim-result hidden"></div>
+          </form>
+
+          <!-- Guide Card -->
+          <div class="paper-card guide-card">
+            <div class="card-kicker">UYGULAMA ŞİFRESİ NASIL ALINIR?</div>
+            <ol class="guide-steps">
+              <li><strong>Google Hesabım → Güvenlik</strong> sayfasına gir.</li>
+              <li><strong>2 Adımlı Doğrulama</strong>'nın açık olduğundan emin ol.</li>
+              <li>Arama kutusuna <strong>"Uygulama Şifreleri"</strong> (App Passwords) yaz ve <em>Postacı Güvercin</em> adıyla 16 haneli şifre üret.</li>
+              <li>Üretilen 16 karakteri sol taraftaki şifre alanına yapıştır ve <strong>Gmail Test Et</strong> butonuna bas.</li>
+            </ol>
+            <div class="divider"></div>
+            <div class="card-kicker">TELEFONDA NASIL ALIRIM?</div>
+            <ol class="guide-steps">
+              <li>Telefonuna ücretsiz <strong>ntfy</strong> uygulamasını kur (Android / iOS).</li>
+              <li>Yukarıya yazdığın gizli kanal adına (ör. <code>arda-vip-posta-9182</code>) abone ol.</li>
+              <li>Bilgisayar başında değilken bile VIP mail geldiğinde telefonuna saniyeler içinde bildirim düşer.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: FLIGHT LOGS -->
+      <section id="view-logs" class="folio-view hidden">
+        <div class="folio-head">
+          <div>
+            <h2 class="folio-title">Telgraf &amp; Uçuş Kaydı</h2>
+            <p class="folio-sub">Güvercinin arka plan kontrol döngüsü ve gönderilen bildirimlerin kaydı.</p>
+          </div>
+        </div>
+        <div id="logs-list" class="logs-sheet"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast-stamp hidden"></div>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
